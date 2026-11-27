@@ -13,7 +13,7 @@ const EXPECT = {
   'ia': ['1 Réveil créé', '3 Itinéraire vers Plateau', 'C C’est fait', 'claude calls: 2'],
   'guidage-complet': ['journal enregistré : 1 trajet', 'arrived: true', 'arrival card: true', 'peek shows fab: 1', 'reports saved: 1'],
   'mode-reel': ['"terrain":true', 'nav driving→fallback normal: orbis-bg'],
-  'estimation': ['"pointe": "43 min', '"arrive_oubliee_effacee": true'],
+  'estimation': ['"pointe": "43 min', '"arrive_oubliee_effacee": true', '"entre_pointe_soir": "true', '"sort_pointe_matin": "true'],
   'arret-et-sortie-de-route': ["recherche d'un meilleur itinéraire : true", 'recalcul après sortie de route : true'],
   'sondes-trafic': ['alerte : Bouchon dans 700 m', 'recherche lancée : true'],
   'contournement': ['acceptée seule : true', 'nouvel itinéraire contourne : true'],

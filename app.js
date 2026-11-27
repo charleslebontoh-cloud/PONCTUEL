@@ -1138,7 +1138,7 @@ function settingsHtml() {
   <h3>Vos données</h3>
   <div class="btns"><button class="btn" id="sExport">Exporter (sauvegarde)</button><label class="btn" style="cursor:pointer">Importer<input type="file" id="sImport" accept="application/json" hidden></label><button class="btn danger" id="sWipe">Tout effacer</button></div>
   <div id="wipeConfirm" hidden class="note"><b>Effacer lieux, trajets et vitesses apprises ?</b> <button class="btn danger" id="sWipeYes">Oui, effacer</button></div>
-  <p class="empty" style="font-size:12px">Version 25 · robot de maintenance</p>
+  <p class="empty" style="font-size:12px">Version 26 · robot de maintenance</p>
   <h3>Ce que fait vraiment chaque source</h3>
   <div class="note"><b>Trafic</b> : TomTom mesure la vitesse réelle des véhicules, mise à jour chaque minute. <b>Satellite</b> : image haute résolution Esri/Maxar, prise il y a quelques mois ; aucun satellite public ne filme la route en direct, le trafic est donc dessiné par-dessus. <b>NASA</b> : GIBS fournit l’image MODIS de la veille (250 m/pixel), utile pour la météo. <b>Carte</b> : OpenFreeMap / OpenStreetMap. <b>Vos données</b> restent dans ce navigateur.</div>`;
 }
@@ -1803,8 +1803,14 @@ function rushFactor(d) {
 }
 const calibKey = d => ((d.getDay() === 0 || d.getDay() === 6) ? 'we' : 'wk') + '_' + d.getHours();
 function calibFor(d) { const c = etaCalib[calibKey(d)] || etaCalib[(d.getDay() === 0 || d.getDay() === 6 ? 'we' : 'wk') + '_all']; return c && c.n >= 2 ? Math.max(.7, Math.min(2.5, c.r)) : null; }
+// Le facteur de pointe change pendant le trajet : on « roule » minute par minute (un départ à 16 h 10 entre dans la pointe du soir)
+function rushTrip(free, when) {
+  let left = free, wall = 0, t = when.getTime();
+  for (let i = 0; left > 0 && i < 1440; i++) { const f = rushFactor(new Date(t)), step = Math.min(60, left * f); left -= step / f; wall += step; t += step * 1000; }
+  return wall + Math.max(0, left) * 1.08;
+}
 function smartEta(r, when = new Date()) {
-  const free = r.free || r.dur, raw = r.dur, rush = free * rushFactor(when);
+  const free = r.free || r.dur, raw = r.dur, rush = rushTrip(free, when);
   let est = Math.max(raw, r.hist || 0, rush), why = raw >= rush && raw >= (r.hist || 0) ? 'trafic en direct' : (r.hist || 0) > rush ? 'trafic habituel' : 'heure de pointe Abidjan';
   const c = calibFor(when); if (c) { est *= c; why += ' + vos trajets'; }
   r.rawDur = raw; r.dur = Math.round(est); r.delay = Math.max(0, r.dur - free); r.etaWhy = why;
