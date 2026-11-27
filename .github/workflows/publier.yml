@@ -1,0 +1,16 @@
+name: Publier sur GitHub Pages
+# Recopie main sur gh-pages à chaque envoi : il suffit (au robot comme à un humain) de pousser main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  miroir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push --force origin HEAD:gh-pages
