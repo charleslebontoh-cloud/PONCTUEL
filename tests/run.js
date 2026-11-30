@@ -8,7 +8,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const EXPECT = {
   'vehicule': ['settings thumb: true'],
   'carte-tomtom': ['orbis up: true', 'orbis up: false'],
-  'reveil': ['overlay: true', 'test alarm: true', 'snooze set: true', 'ics ok: true'],
+  'reveil': ['overlay: true', 'arriveAt call: true', 'test alarm: true', 'snooze set: true', 'ics ok: true'],
   'ouverture': ['skip works: true', '"on":true'],
   'ia': ['1 Réveil créé', '3 Itinéraire vers Plateau', 'C C’est fait', 'claude calls: 2'],
   'guidage-complet': ['journal enregistré : 1 trajet', 'arrived: true', 'arrival card: true', 'peek shows fab: 1', 'reports saved: 1'],

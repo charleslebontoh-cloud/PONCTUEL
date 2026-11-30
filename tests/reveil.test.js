@@ -23,9 +23,11 @@ console.log('alarm state:',JSON.stringify(st),'| live call:',urls.some(u=>u.incl
 await p.screenshot({path:SP+'v12-2-prealert.png'});
 await p.click('#alStop'); await p.waitForTimeout(300);
 // réveil demain matin 7h30 -> appel « prévu » avec arriveAt
-await p.click('[data-fday="1"]'); await p.click('[data-fday="2"]'); await p.fill('#fTime','07:30'); await p.click('#fSave'); await p.waitForTimeout(2500);
+// deux jours qui ne sont jamais aujourd'hui : sinon, lancé un lundi vers 7 h, le réveil sonnerait tout de suite (comportement voulu) et masquerait l'écran
+const wd=await p.evaluate(()=>{const t=new Date().getDay();return [(t+1)%7,(t+2)%7];}), BD=['SU','MO','TU','WE','TH','FR','SA'];
+await p.click(`[data-fday="${wd[0]}"]`); await p.click(`[data-fday="${wd[1]}"]`); await p.fill('#fTime','07:30'); await p.click('#fSave'); await p.waitForTimeout(2500);
 console.log('weekday alarm:', await p.evaluate(()=>JSON.stringify({days:alarms[1].days, leave:alarms[1].occ?.leave&&new Date(alarms[1].occ.leave).toString().slice(0,21), src:alarms[1].occ?.src})), '| arriveAt call:', urls.some(u=>u.includes('arriveAt=')));
-console.log('ics ok:', await p.evaluate(()=>{const x=icsFor(alarms[1]);return x.includes('BEGIN:VALARM')&&x.includes('RRULE:FREQ=WEEKLY;BYDAY=MO,TU')}));
+console.log('ics ok:', await p.evaluate(rr=>{const x=icsFor(alarms[1]);return x.includes('BEGIN:VALARM')&&x.includes(rr)},'RRULE:FREQ=WEEKLY;BYDAY='+BD[wd[0]]+','+BD[wd[1]]));
 console.log('pill:', await p.textContent('#alarmPill'));
 await p.screenshot({path:SP+'v12-3-liste.png'});
 await p.click('#bsOn'); await p.waitForTimeout(400); await p.screenshot({path:SP+'v12-4-chevet.png'}); console.log('bedside:', await p.textContent('#bsNext')); await p.click('#bsExit');
